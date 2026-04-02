@@ -1,0 +1,14 @@
+definition_version: 2
+entities:
+  ssrs_admin:
+    type: streamlit
+    identifier:
+      name: SSRS_ADMIN
+    title: "SSRS Report Management"
+    query_warehouse: SSRS_REPORTING_WH
+    main_file: app.py
+    pages_dir: pages/
+    stage: CONFIG.STREAMLIT_STAGE
+    artifacts:
+      - app.py
+      - pages/

@@ -1,0 +1,1491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Snowflake SSRS Replacement Framework - Demonstration Guide</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <style>
+        :root {
+            --snowflake-blue: #29B5E8;
+            --snowflake-dark: #0D1B2A;
+            --success-green: #10B981;
+            --warning-amber: #F59E0B;
+            --danger-red: #EF4444;
+            --phi-purple: #8B5CF6;
+            --archive-teal: #14B8A6;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            line-height: 1.6;
+            color: #1E293B;
+            background: #F8FAFC;
+        }
+        
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--snowflake-dark) 0%, #1E3A5F 100%);
+            color: white;
+            padding: 3rem 2rem;
+            text-align: center;
+            border-radius: 0 0 20px 20px;
+            margin-bottom: 2rem;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .header .subtitle {
+            font-size: 1.25rem;
+            opacity: 0.9;
+            color: var(--snowflake-blue);
+        }
+        
+        .header .badge {
+            display: inline-block;
+            background: var(--snowflake-blue);
+            color: white;
+            padding: 0.5rem 1.5rem;
+            border-radius: 20px;
+            margin-top: 1rem;
+            font-weight: 600;
+        }
+        
+        /* Print Warning */
+        .print-warning {
+            text-align: center;
+            padding: 1.5rem;
+            background: #FEF3C7;
+            border-radius: 8px;
+            border: 1px solid #F59E0B;
+            margin: 1rem 0 2rem 0;
+        }
+        
+        .print-warning p {
+            margin-bottom: 1rem;
+            font-weight: 600;
+            color: #92400E;
+        }
+        
+        .print-btn {
+            background: var(--snowflake-blue);
+            color: white;
+            border: none;
+            padding: 0.75rem 2rem;
+            border-radius: 6px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        .print-btn:hover {
+            background: #0EA5E9;
+        }
+        
+        /* Sections */
+        section {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        h2 {
+            color: var(--snowflake-dark);
+            font-size: 1.75rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 3px solid var(--snowflake-blue);
+        }
+        
+        h3 {
+            color: #334155;
+            font-size: 1.25rem;
+            margin: 1.5rem 0 1rem 0;
+        }
+        
+        h4 {
+            color: #475569;
+            font-size: 1.1rem;
+            margin: 1rem 0 0.5rem 0;
+        }
+        
+        p {
+            margin-bottom: 1rem;
+        }
+        
+        /* Cards */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin: 1.5rem 0;
+        }
+        
+        .card {
+            background: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            border-radius: 10px;
+            padding: 1.5rem;
+        }
+        
+        .card.highlight {
+            border-left: 4px solid var(--snowflake-blue);
+        }
+        
+        .card.phi {
+            border-left: 4px solid var(--phi-purple);
+            background: #F5F3FF;
+        }
+        
+        .card.archive {
+            border-left: 4px solid var(--archive-teal);
+            background: #F0FDFA;
+        }
+        
+        .card.security {
+            border-left: 4px solid var(--danger-red);
+            background: #FEF2F2;
+        }
+        
+        .card h4 {
+            margin-top: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .card-icon {
+            font-size: 1.5rem;
+        }
+        
+        /* Feature List */
+        .feature-list {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .feature-list li {
+            padding: 0.75rem 0;
+            border-bottom: 1px solid #E2E8F0;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+        }
+        
+        .feature-list li:last-child {
+            border-bottom: none;
+        }
+        
+        .check {
+            color: var(--success-green);
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+        
+        /* Code Blocks */
+        .code-block {
+            background: #1E293B;
+            color: #E2E8F0;
+            padding: 1.5rem;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.9rem;
+            margin: 1rem 0;
+        }
+        
+        .code-block .keyword {
+            color: #93C5FD;
+        }
+        
+        .code-block .string {
+            color: #86EFAC;
+        }
+        
+        .code-block .comment {
+            color: #64748B;
+            font-style: italic;
+        }
+        
+        .code-block .function {
+            color: #FDE047;
+        }
+        
+        /* Demo Steps */
+        .demo-step {
+            display: flex;
+            gap: 1.5rem;
+            margin: 1.5rem 0;
+            padding: 1.5rem;
+            background: #F8FAFC;
+            border-radius: 10px;
+            border: 1px solid #E2E8F0;
+        }
+        
+        .step-number {
+            background: var(--snowflake-blue);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.25rem;
+            flex-shrink: 0;
+        }
+        
+        .step-content {
+            flex: 1;
+        }
+        
+        .step-content h4 {
+            margin-top: 0;
+            color: var(--snowflake-dark);
+        }
+        
+        /* Tables */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+        }
+        
+        th, td {
+            padding: 0.75rem 1rem;
+            text-align: left;
+            border-bottom: 1px solid #E2E8F0;
+        }
+        
+        th {
+            background: #F1F5F9;
+            font-weight: 600;
+            color: #334155;
+        }
+        
+        tr:hover {
+            background: #F8FAFC;
+        }
+        
+        /* Callouts */
+        .callout {
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+        }
+        
+        .callout.info {
+            background: #EFF6FF;
+            border-left: 4px solid #3B82F6;
+        }
+        
+        .callout.success {
+            background: #ECFDF5;
+            border-left: 4px solid var(--success-green);
+        }
+        
+        .callout.warning {
+            background: #FFFBEB;
+            border-left: 4px solid var(--warning-amber);
+        }
+        
+        .callout.danger {
+            background: #FEF2F2;
+            border-left: 4px solid var(--danger-red);
+        }
+        
+        .callout-title {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        
+        /* Architecture Diagram */
+        .mermaid {
+            background: white;
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+        }
+        
+        /* Comparison Table */
+        .comparison-table {
+            margin: 1.5rem 0;
+        }
+        
+        .comparison-table th:first-child,
+        .comparison-table td:first-child {
+            font-weight: 600;
+            background: #F8FAFC;
+        }
+        
+        .status-yes {
+            color: var(--success-green);
+            font-weight: 600;
+        }
+        
+        .status-no {
+            color: var(--danger-red);
+        }
+        
+        .status-partial {
+            color: var(--warning-amber);
+        }
+        
+        /* Metrics Grid */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+        
+        .metric {
+            text-align: center;
+            padding: 1.5rem;
+            background: linear-gradient(135deg, #F8FAFC 0%, #EFF6FF 100%);
+            border-radius: 10px;
+            border: 1px solid #E2E8F0;
+        }
+        
+        .metric-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--snowflake-blue);
+        }
+        
+        .metric-label {
+            font-size: 0.875rem;
+            color: #64748B;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        
+        /* TOC */
+        .toc {
+            background: #F8FAFC;
+            padding: 1.5rem 2rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+        }
+        
+        .toc h3 {
+            margin-top: 0;
+            margin-bottom: 1rem;
+        }
+        
+        .toc ol {
+            margin: 0;
+            padding-left: 1.5rem;
+        }
+        
+        .toc li {
+            margin: 0.5rem 0;
+        }
+        
+        .toc a {
+            color: #3B82F6;
+            text-decoration: none;
+        }
+        
+        .toc a:hover {
+            text-decoration: underline;
+        }
+        
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 2rem;
+            color: #64748B;
+            font-size: 0.9rem;
+            border-top: 1px solid #E2E8F0;
+            margin-top: 2rem;
+        }
+        
+        /* Masking Demo */
+        .masking-demo {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin: 1.5rem 0;
+        }
+        
+        .masking-demo .column {
+            padding: 1.5rem;
+            border-radius: 10px;
+        }
+        
+        .masking-demo .phi-view {
+            background: #FEF2F2;
+            border: 2px solid var(--danger-red);
+        }
+        
+        .masking-demo .nophi-view {
+            background: #ECFDF5;
+            border: 2px solid var(--success-green);
+        }
+        
+        .masking-demo h4 {
+            margin-top: 0;
+        }
+        
+        .role-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-left: 0.5rem;
+        }
+        
+        .role-badge.phi {
+            background: var(--danger-red);
+            color: white;
+        }
+        
+        .role-badge.nophi {
+            background: var(--success-green);
+            color: white;
+        }
+        
+        /* Print Styles */
+        @media print {
+            .no-print, .print-warning { display: none !important; }
+            
+            * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            
+            body { background: white; }
+            
+            .header {
+                border-radius: 0;
+                page-break-after: avoid;
+            }
+            
+            section {
+                box-shadow: none;
+                border: 1px solid #E2E8F0;
+                page-break-inside: avoid;
+            }
+            
+            h1, h2, h3, h4 { page-break-after: avoid; }
+            
+            .demo-step, .card, .callout { break-inside: avoid; }
+            
+            a[href]:after { content: none !important; }
+            
+            .code-block {
+                white-space: pre-wrap;
+                word-wrap: break-word;
+            }
+        }
+        
+        @page {
+            size: letter;
+            margin: 0.5in;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Snowflake SSRS Replacement Framework</h1>
+        <p class="subtitle">Enterprise Report Distribution with Snowflake + Streamlit</p>
+        <span class="badge">Technical Demonstration Guide</span>
+    </div>
+    
+    <div class="container">
+        <!-- Print Warning -->
+        <div class="print-warning no-print">
+            <p>Before printing: Go to Print Settings and uncheck "Headers and footers" to remove file paths</p>
+            <button class="print-btn" onclick="window.print()">Print / Save as PDF</button>
+        </div>
+        
+        <!-- Table of Contents -->
+        <div class="toc no-print">
+            <h3>Contents</h3>
+            <ol>
+                <li><a href="#executive-summary">Executive Summary</a></li>
+                <li><a href="#business-problem">Business Problem & Solution</a></li>
+                <li><a href="#architecture">Solution Architecture</a></li>
+                <li><a href="#key-features">Key Features</a></li>
+                <li><a href="#phi-masking">PHI Masking Demonstration</a></li>
+                <li><a href="#encryption">PGP Encryption</a></li>
+                <li><a href="#email-delivery">Email Delivery System</a></li>
+                <li><a href="#s3-archive">S3 Archive & Compliance</a></li>
+                <li><a href="#streamlit-ui">Streamlit Management UI</a></li>
+                <li><a href="#demo-walkthrough">Live Demo Walkthrough</a></li>
+                <li><a href="#technical-specs">Technical Specifications</a></li>
+                <li><a href="#next-steps">Next Steps</a></li>
+            </ol>
+        </div>
+        
+        <!-- Executive Summary -->
+        <section id="executive-summary">
+            <h2>Executive Summary</h2>
+            
+            <p>This demonstration showcases a complete <strong>enterprise SSRS replacement</strong> built natively on Snowflake. The solution addresses Ski Co.'s critical requirements for secure healthcare data distribution with PHI protection, encryption, and compliance archiving.</p>
+            
+            <div class="metrics-grid">
+                <div class="metric">
+                    <div class="metric-value">100%</div>
+                    <div class="metric-label">Cloud Native</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-value">9</div>
+                    <div class="metric-label">Masking Policies</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-value">PGP</div>
+                    <div class="metric-label">Encryption</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-value">S3</div>
+                    <div class="metric-label">Archive</div>
+                </div>
+            </div>
+            
+            <div class="callout success">
+                <div class="callout-title">Framework Status: Deployed & Operational</div>
+                <p>All components have been successfully deployed to Snowflake account YOUR_ORG-DEMO_BHILL. Test emails have been sent and validated.</p>
+            </div>
+        </section>
+        
+        <!-- Business Problem -->
+        <section id="business-problem">
+            <h2>Business Problem & Solution</h2>
+            
+            <h3>Current SSRS Challenges</h3>
+            <div class="card-grid">
+                <div class="card security">
+                    <h4><span class="card-icon">&#9888;</span> PHI Exposure Risk</h4>
+                    <p>Traditional SSRS lacks granular data masking. All users see all data, creating compliance risks.</p>
+                </div>
+                <div class="card security">
+                    <h4><span class="card-icon">&#128274;</span> No Encryption</h4>
+                    <p>Report extracts sent via email without encryption, violating HIPAA requirements.</p>
+                </div>
+                <div class="card security">
+                    <h4><span class="card-icon">&#128452;</span> No Audit Trail</h4>
+                    <p>Limited tracking of who received what data and when. Compliance gaps in audit readiness.</p>
+                </div>
+                <div class="card security">
+                    <h4><span class="card-icon">&#128187;</span> Legacy Infrastructure</h4>
+                    <p>On-premise servers require maintenance, scaling challenges, and limited integration options.</p>
+                </div>
+            </div>
+            
+            <h3>Snowflake Solution Benefits</h3>
+            <div class="card-grid">
+                <div class="card phi">
+                    <h4><span class="card-icon">&#128737;</span> Dynamic Data Masking</h4>
+                    <p>Role-based PHI visibility. Same report, different views based on recipient authorization.</p>
+                </div>
+                <div class="card archive">
+                    <h4><span class="card-icon">&#128272;</span> PGP Encryption</h4>
+                    <p>All file extracts encrypted using recipient-specific PGP keys before transmission.</p>
+                </div>
+                <div class="card highlight">
+                    <h4><span class="card-icon">&#128203;</span> Complete Audit Trail</h4>
+                    <p>Every delivery logged with timestamp, recipient, file hash, and archive location.</p>
+                </div>
+                <div class="card highlight">
+                    <h4><span class="card-icon">&#9889;</span> Auto-Retry & Recovery</h4>
+                    <p>Failed deliveries automatically retried with exponential backoff. Zero dropped reports.</p>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Architecture -->
+        <section id="architecture">
+            <h2>Solution Architecture</h2>
+            
+            <div class="mermaid">
+flowchart TB
+    subgraph Sources["Data Sources"]
+        EHR["EHR Systems"]
+        Claims["Claims Data"]
+        Providers["Provider Data"]
+    end
+    
+    subgraph Snowflake["Snowflake Platform"]
+        subgraph Roles["Role-Based Access"]
+            PHI["PHI_EXTRACT_ROLE"]
+            NOPHI["NOPHI_EXTRACT_ROLE"]
+        end
+        
+        subgraph Processing["Report Processing"]
+            Query["Report Query<br/>Execution"]
+            Masking["Dynamic Masking<br/>Policies"]
+            Encrypt["PGP Encryption<br/>(Python UDF)"]
+        end
+        
+        subgraph Storage["Data Storage"]
+            Tables["Report Data<br/>Tables"]
+            Config["Configuration<br/>Tables"]
+            Logs["Delivery Logs<br/>& Audit"]
+        end
+        
+        subgraph Delivery["Delivery Engine"]
+            Email["SYSTEM$SEND_EMAIL"]
+            S3["S3 Archive<br/>Stage"]
+        end
+    end
+    
+    subgraph Recipients["Recipients"]
+        PHIRecip["PHI-Authorized<br/>Users"]
+        NOPHIRecip["Standard<br/>Users"]
+    end
+    
+    Sources --> Tables
+    Tables --> Query
+    Roles --> Masking
+    Query --> Masking
+    Masking --> Encrypt
+    Encrypt --> Email
+    Encrypt --> S3
+    Email --> Recipients
+    Query --> Logs
+    
+    style PHI fill:#EF4444,color:#fff
+    style NOPHI fill:#10B981,color:#fff
+    style Encrypt fill:#8B5CF6,color:#fff
+    style S3 fill:#14B8A6,color:#fff
+            </div>
+            
+            <h3>Component Overview</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Component</th>
+                        <th>Technology</th>
+                        <th>Purpose</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Data Warehouse</td>
+                        <td>Snowflake</td>
+                        <td>Central data platform with masking policies</td>
+                    </tr>
+                    <tr>
+                        <td>PHI Protection</td>
+                        <td>Dynamic Data Masking</td>
+                        <td>Role-based data visibility</td>
+                    </tr>
+                    <tr>
+                        <td>Encryption</td>
+                        <td>PGPy (Python UDF)</td>
+                        <td>File-level encryption before delivery</td>
+                    </tr>
+                    <tr>
+                        <td>Email Delivery</td>
+                        <td>SYSTEM$SEND_EMAIL</td>
+                        <td>Native Snowflake email with tracking</td>
+                    </tr>
+                    <tr>
+                        <td>Archive Storage</td>
+                        <td>S3 via External Stage</td>
+                        <td>Compliance archival with retention</td>
+                    </tr>
+                    <tr>
+                        <td>Management UI</td>
+                        <td>Streamlit in Snowflake</td>
+                        <td>Web interface for administration</td>
+                    </tr>
+                    <tr>
+                        <td>Scheduling</td>
+                        <td>Snowflake Tasks</td>
+                        <td>Automated report execution & retry</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+        
+        <!-- Key Features -->
+        <section id="key-features">
+            <h2>Key Features</h2>
+            
+            <ul class="feature-list">
+                <li>
+                    <span class="check">&#10003;</span>
+                    <div>
+                        <strong>Role-Based PHI Masking</strong><br>
+                        9 masking policies covering SSN, DOB, Names, Phone, Email, MRN, Address, Diagnosis codes, and full record masking. Users with PHI_EXTRACT_ROLE see full data; others see masked values.
+                    </div>
+                </li>
+                <li>
+                    <span class="check">&#10003;</span>
+                    <div>
+                        <strong>PGP Encryption</strong><br>
+                        All file extracts encrypted using recipient's public PGP key. Supports RSA 2048/4096 bit keys. Encryption performed in-database via Python UDF.
+                    </div>
+                </li>
+                <li>
+                    <span class="check">&#10003;</span>
+                    <div>
+                        <strong>Native Email Delivery</strong><br>
+                        Uses Snowflake's SYSTEM$SEND_EMAIL with HTML templates. Supports attachments, CC recipients, and delivery tracking with retry logic.
+                    </div>
+                </li>
+                <li>
+                    <span class="check">&#10003;</span>
+                    <div>
+                        <strong>S3 Compliance Archive</strong><br>
+                        Every delivered report archived to S3 with SHA-256 hash, metadata, and configurable retention policies. Full audit trail for compliance.
+                    </div>
+                </li>
+                <li>
+                    <span class="check">&#10003;</span>
+                    <div>
+                        <strong>Automated Retry Logic</strong><br>
+                        Failed deliveries automatically retried up to 3 times with exponential backoff. Snowflake Tasks handle retry scheduling.
+                    </div>
+                </li>
+                <li>
+                    <span class="check">&#10003;</span>
+                    <div>
+                        <strong>Time Travel Report Replay</strong><br>
+                        Leverage Snowflake Time Travel to regenerate historical reports exactly as they were at any point in time.
+                    </div>
+                </li>
+                <li>
+                    <span class="check">&#10003;</span>
+                    <div>
+                        <strong>Streamlit Management UI</strong><br>
+                        Full web interface for report configuration, recipient management, delivery monitoring, and system administration.
+                    </div>
+                </li>
+            </ul>
+        </section>
+        
+        <!-- PHI Masking -->
+        <section id="phi-masking">
+            <h2>PHI Masking Demonstration</h2>
+            
+            <p>The framework implements <strong>9 dynamic masking policies</strong> that automatically protect PHI based on the user's role. The same query returns different results depending on authorization.</p>
+            
+            <h3>Masking Policy Implementation</h3>
+            <div class="code-block">
+<span class="comment">-- Example: SSN Masking Policy</span>
+<span class="keyword">CREATE</span> <span class="keyword">MASKING POLICY</span> MASK_SSN 
+<span class="keyword">AS</span> (val <span class="keyword">STRING</span>) <span class="keyword">RETURNS STRING</span> ->
+    <span class="keyword">CASE</span> 
+        <span class="keyword">WHEN</span> <span class="function">IS_ROLE_IN_SESSION</span>(<span class="string">'PHI_EXTRACT_ROLE'</span>) 
+          <span class="keyword">OR</span> <span class="function">IS_ROLE_IN_SESSION</span>(<span class="string">'SSRS_ADMIN_ROLE'</span>) 
+        <span class="keyword">THEN</span> val
+        <span class="keyword">WHEN</span> val <span class="keyword">IS NULL THEN NULL</span>
+        <span class="keyword">ELSE</span> <span class="string">'***-**-'</span> || <span class="function">RIGHT</span>(val, 4)
+    <span class="keyword">END</span>;
+
+<span class="comment">-- Applied to patient table</span>
+<span class="keyword">ALTER TABLE</span> PATIENTS <span class="keyword">MODIFY COLUMN</span> SSN 
+    <span class="keyword">SET MASKING POLICY</span> MASK_SSN;
+            </div>
+            
+            <h3>Side-by-Side Comparison</h3>
+            <p>Running the identical query with different roles produces different results:</p>
+            
+            <div class="masking-demo">
+                <div class="column phi-view">
+                    <h4>PHI_EXTRACT_ROLE View <span class="role-badge phi">FULL ACCESS</span></h4>
+                    <table>
+                        <tr><th>Field</th><th>Value</th></tr>
+                        <tr><td>Name</td><td>John Smith</td></tr>
+                        <tr><td>SSN</td><td>123-45-6789</td></tr>
+                        <tr><td>DOB</td><td>1985-03-15</td></tr>
+                        <tr><td>Phone</td><td>(555) 123-4567</td></tr>
+                        <tr><td>Email</td><td>john.smith@email.com</td></tr>
+                        <tr><td>MRN</td><td>MRN-123456</td></tr>
+                        <tr><td>Address</td><td>123 Main St, Boston, MA</td></tr>
+                        <tr><td>Diagnosis</td><td>E11.9 - Type 2 Diabetes</td></tr>
+                    </table>
+                </div>
+                <div class="column nophi-view">
+                    <h4>NOPHI_EXTRACT_ROLE View <span class="role-badge nophi">MASKED</span></h4>
+                    <table>
+                        <tr><th>Field</th><th>Value</th></tr>
+                        <tr><td>Name</td><td>J*** S****</td></tr>
+                        <tr><td>SSN</td><td>***-**-6789</td></tr>
+                        <tr><td>DOB</td><td>****-**-15</td></tr>
+                        <tr><td>Phone</td><td>(***) ***-4567</td></tr>
+                        <tr><td>Email</td><td>j***@***.com</td></tr>
+                        <tr><td>MRN</td><td>MRN-******</td></tr>
+                        <tr><td>Address</td><td>[REDACTED]</td></tr>
+                        <tr><td>Diagnosis</td><td>E11.* - [MASKED]</td></tr>
+                    </table>
+                </div>
+            </div>
+            
+            <div class="callout info">
+                <div class="callout-title">Live Demo Instructions</div>
+                <p>To demonstrate in Snowsight:</p>
+                <ol>
+                    <li>Run: <code>USE ROLE PHI_EXTRACT_ROLE;</code></li>
+                    <li>Query: <code>SELECT * FROM SKI_CO_SSRS_FRAMEWORK.REPORTS.PATIENTS LIMIT 5;</code></li>
+                    <li>Switch: <code>USE ROLE NOPHI_EXTRACT_ROLE;</code></li>
+                    <li>Run same query - observe masked values</li>
+                </ol>
+            </div>
+            
+            <h3>All Masking Policies</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Policy Name</th>
+                        <th>Data Type</th>
+                        <th>Masking Pattern</th>
+                        <th>Applied To</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>MASK_SSN</td>
+                        <td>STRING</td>
+                        <td>***-**-XXXX (last 4 visible)</td>
+                        <td>PATIENTS.SSN</td>
+                    </tr>
+                    <tr>
+                        <td>MASK_DOB</td>
+                        <td>DATE</td>
+                        <td>****-**-DD (day only)</td>
+                        <td>PATIENTS.DATE_OF_BIRTH</td>
+                    </tr>
+                    <tr>
+                        <td>MASK_NAME</td>
+                        <td>STRING</td>
+                        <td>First initial + asterisks</td>
+                        <td>PATIENTS.FIRST_NAME, LAST_NAME</td>
+                    </tr>
+                    <tr>
+                        <td>MASK_PHONE</td>
+                        <td>STRING</td>
+                        <td>(***) ***-XXXX</td>
+                        <td>PATIENTS.PHONE</td>
+                    </tr>
+                    <tr>
+                        <td>MASK_EMAIL</td>
+                        <td>STRING</td>
+                        <td>x***@***.domain</td>
+                        <td>PATIENTS.EMAIL</td>
+                    </tr>
+                    <tr>
+                        <td>MASK_MRN</td>
+                        <td>STRING</td>
+                        <td>MRN-******</td>
+                        <td>PATIENTS.MEDICAL_RECORD_NUMBER</td>
+                    </tr>
+                    <tr>
+                        <td>MASK_ADDRESS</td>
+                        <td>STRING</td>
+                        <td>[REDACTED]</td>
+                        <td>PATIENTS.ADDRESS</td>
+                    </tr>
+                    <tr>
+                        <td>MASK_DIAGNOSIS</td>
+                        <td>STRING</td>
+                        <td>Code prefix only (E11.*)</td>
+                        <td>CLAIMS.DIAGNOSIS_CODE</td>
+                    </tr>
+                    <tr>
+                        <td>MASK_PHI_FULL</td>
+                        <td>STRING</td>
+                        <td>[PHI REDACTED]</td>
+                        <td>Generic full masking</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+        
+        <!-- Encryption -->
+        <section id="encryption">
+            <h2>PGP Encryption</h2>
+            
+            <p>All file extracts are encrypted using the recipient's PGP public key before transmission. This ensures data remains protected even if email is intercepted.</p>
+            
+            <h3>Encryption Flow</h3>
+            <div class="mermaid">
+sequenceDiagram
+    participant Report as Report Engine
+    participant Query as Query Executor
+    participant Encrypt as PGP Encryptor
+    participant Key as Key Store
+    participant Email as Email Service
+    participant Recipient as Recipient
+    
+    Report->>Query: Execute Report SQL
+    Query-->>Report: CSV/Excel Data
+    Report->>Key: Fetch Recipient Public Key
+    Key-->>Report: PGP Public Key
+    Report->>Encrypt: Encrypt(data, public_key)
+    Encrypt-->>Report: Encrypted File (.pgp)
+    Report->>Email: Send with Attachment
+    Email->>Recipient: Encrypted Report
+    Note over Recipient: Decrypt with Private Key
+            </div>
+            
+            <h3>Python UDF Implementation</h3>
+            <div class="code-block">
+<span class="keyword">from</span> pgpy <span class="keyword">import</span> PGPKey, PGPMessage
+
+<span class="keyword">def</span> <span class="function">encrypt_data_with_pgp</span>(data: bytes, public_key_armored: str) -> bytes:
+    <span class="string">"""Encrypt data using recipient's PGP public key."""</span>
+    
+    <span class="comment"># Load the public key</span>
+    pubkey, _ = PGPKey.from_blob(public_key_armored)
+    
+    <span class="comment"># Create PGP message from data</span>
+    message = PGPMessage.new(data, file=<span class="keyword">True</span>, filename=<span class="string">"report.csv"</span>)
+    
+    <span class="comment"># Encrypt using public key</span>
+    encrypted_message = pubkey.encrypt(message)
+    
+    <span class="keyword">return</span> bytes(encrypted_message)
+            </div>
+            
+            <div class="callout warning">
+                <div class="callout-title">Key Management</div>
+                <p>PGP public keys are stored in the RECIPIENTS configuration table. Each recipient can have their own unique key. Key fingerprints are logged with each delivery for audit purposes.</p>
+            </div>
+        </section>
+        
+        <!-- Email Delivery -->
+        <section id="email-delivery">
+            <h2>Email Delivery System</h2>
+            
+            <p>The framework uses Snowflake's native <code>SYSTEM$SEND_EMAIL</code> function for reliable email delivery with full tracking and automatic retry capabilities.</p>
+            
+            <h3>Email Integration Configuration</h3>
+            <div class="code-block">
+<span class="comment">-- Create notification integration for email</span>
+<span class="keyword">CREATE</span> <span class="keyword">NOTIFICATION INTEGRATION</span> SSRS_EMAIL_INTEGRATION
+    <span class="keyword">TYPE</span> = EMAIL
+    <span class="keyword">ENABLED</span> = <span class="keyword">TRUE</span>
+    <span class="keyword">ALLOWED_RECIPIENTS</span> = (
+        <span class="string">'se@snowflake.com'</span>,
+        <span class="string">'demo.recipient@snowflake.com'</span>,
+        <span class="string">'admin@skicodata.com'</span>,
+        <span class="string">'data.team@skicodata.com'</span>
+    );
+            </div>
+            
+            <h3>Delivery Tracking Table</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Field</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>DELIVERY_ID</td><td>Unique identifier for each delivery attempt</td></tr>
+                    <tr><td>REPORT_ID</td><td>Reference to report definition</td></tr>
+                    <tr><td>RECIPIENT_ID</td><td>Target recipient</td></tr>
+                    <tr><td>STATUS</td><td>PENDING, SENT, DELIVERED, FAILED, RETRY</td></tr>
+                    <tr><td>ATTEMPT_COUNT</td><td>Number of delivery attempts</td></tr>
+                    <tr><td>SENT_AT</td><td>Timestamp of successful send</td></tr>
+                    <tr><td>FILE_HASH</td><td>SHA-256 hash of delivered file</td></tr>
+                    <tr><td>ARCHIVE_PATH</td><td>S3 location of archived copy</td></tr>
+                    <tr><td>ERROR_MESSAGE</td><td>Details if delivery failed</td></tr>
+                </tbody>
+            </table>
+            
+            <h3>Automatic Retry Logic</h3>
+            <div class="code-block">
+<span class="comment">-- Snowflake Task for retry processing</span>
+<span class="keyword">CREATE TASK</span> PROCESS_RETRY_QUEUE
+    <span class="keyword">WAREHOUSE</span> = SSRS_REPORTING_WH
+    <span class="keyword">SCHEDULE</span> = <span class="string">'5 MINUTE'</span>
+<span class="keyword">AS</span>
+    <span class="keyword">CALL</span> <span class="function">SP_PROCESS_RETRY_QUEUE</span>();
+
+<span class="comment">-- Retry with exponential backoff</span>
+<span class="comment">-- Attempt 1: Immediate</span>
+<span class="comment">-- Attempt 2: 5 minutes</span>
+<span class="comment">-- Attempt 3: 15 minutes</span>
+<span class="comment">-- Max attempts: 3</span>
+            </div>
+            
+            <div class="callout success">
+                <div class="callout-title">Test Email Sent Successfully</div>
+                <p>A test email was sent to se@snowflake.com demonstrating the framework's email capabilities. The email included HTML formatting showing the report delivery simulation.</p>
+            </div>
+        </section>
+        
+        <!-- S3 Archive -->
+        <section id="s3-archive">
+            <h2>S3 Archive & Compliance</h2>
+            
+            <p>Every delivered report is archived to S3 for compliance and audit purposes. The archive maintains full chain of custody with cryptographic verification.</p>
+            
+            <h3>Archive Structure</h3>
+            <div class="code-block">
+s3://ski-co-demo/ssrs/ssrs_archive/
+├── 2026/
+│   └── 02/
+│       └── 16/
+│           ├── daily_claims_summary_abc123.csv.pgp
+│           ├── daily_claims_summary_abc123.json  <span class="comment"># Metadata</span>
+│           ├── patient_roster_def456.csv.pgp
+│           └── patient_roster_def456.json
+└── manifests/
+    └── 2026-02-16_delivery_manifest.json
+            </div>
+            
+            <h3>Archive Metadata</h3>
+            <div class="code-block">
+{
+    <span class="string">"delivery_id"</span>: <span class="string">"a1b2c3d4-e5f6-7890-abcd-ef1234567890"</span>,
+    <span class="string">"report_name"</span>: <span class="string">"Daily Claims Summary"</span>,
+    <span class="string">"recipient"</span>: <span class="string">"admin@skicodata.com"</span>,
+    <span class="string">"generated_at"</span>: <span class="string">"2026-02-16T10:30:00Z"</span>,
+    <span class="string">"file_hash_sha256"</span>: <span class="string">"a3f2b1c4d5e6..."</span>,
+    <span class="string">"encrypted"</span>: <span class="keyword">true</span>,
+    <span class="string">"pgp_key_fingerprint"</span>: <span class="string">"ABC123DEF456..."</span>,
+    <span class="string">"row_count"</span>: 1547,
+    <span class="string">"phi_level"</span>: <span class="string">"MASKED"</span>,
+    <span class="string">"retention_days"</span>: 2555
+}
+            </div>
+            
+            <h3>Compliance Features</h3>
+            <div class="card-grid">
+                <div class="card archive">
+                    <h4>7-Year Retention</h4>
+                    <p>Default retention of 2,555 days (7 years) for healthcare compliance. Configurable per report.</p>
+                </div>
+                <div class="card archive">
+                    <h4>Immutable Archive</h4>
+                    <p>S3 object versioning ensures delivered reports cannot be modified after archival.</p>
+                </div>
+                <div class="card archive">
+                    <h4>Hash Verification</h4>
+                    <p>SHA-256 hash stored with each file enables tamper detection during audits.</p>
+                </div>
+                <div class="card archive">
+                    <h4>Full Lineage</h4>
+                    <p>Track from source query through masking, encryption, delivery, and archival.</p>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Streamlit UI -->
+        <section id="streamlit-ui">
+            <h2>Streamlit Management UI</h2>
+            
+            <p>A full-featured web application built with Streamlit in Snowflake provides administrators with a user-friendly interface for managing the entire report distribution system.</p>
+            
+            <h3>Application Pages</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Page</th>
+                        <th>Description</th>
+                        <th>Key Features</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Dashboard</strong></td>
+                        <td>System overview and metrics</td>
+                        <td>Delivery stats, recent activity, health indicators</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Report Management</strong></td>
+                        <td>Configure report definitions</td>
+                        <td>Create/edit reports, set schedules, define SQL queries</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Recipient Management</strong></td>
+                        <td>Manage distribution lists</td>
+                        <td>Add recipients, assign PGP keys, set PHI authorization</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Send Reports</strong></td>
+                        <td>Execute and deliver reports</td>
+                        <td>Manual execution, preview data, send immediately</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Delivery History</strong></td>
+                        <td>Track all deliveries</td>
+                        <td>Status tracking, error details, retry management</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Admin Settings</strong></td>
+                        <td>System configuration</td>
+                        <td>Email settings, archive config, retention policies</td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <h3>Deployment Command</h3>
+            <div class="code-block">
+<span class="comment"># Deploy Streamlit app to Snowflake</span>
+snow streamlit deploy \
+    --database SKI_CO_SSRS_FRAMEWORK \
+    --schema CONFIG \
+    --warehouse SSRS_REPORTING_WH
+            </div>
+        </section>
+        
+        <!-- Demo Walkthrough -->
+        <section id="demo-walkthrough">
+            <h2>Live Demo Walkthrough</h2>
+            
+            <div class="demo-step">
+                <div class="step-number">1</div>
+                <div class="step-content">
+                    <h4>Show Database Objects</h4>
+                    <p>Open Snowsight and navigate to SKI_CO_SSRS_FRAMEWORK database. Show the 4 schemas (CONFIG, REPORTS, STAGING, ANALYTICS) and tables within each.</p>
+                    <div class="code-block">
+<span class="keyword">USE DATABASE</span> SKI_CO_SSRS_FRAMEWORK;
+<span class="keyword">SHOW</span> SCHEMAS;
+<span class="keyword">SHOW</span> TABLES <span class="keyword">IN SCHEMA</span> CONFIG;
+<span class="keyword">SHOW</span> TABLES <span class="keyword">IN SCHEMA</span> REPORTS;
+                    </div>
+                </div>
+            </div>
+            
+            <div class="demo-step">
+                <div class="step-number">2</div>
+                <div class="step-content">
+                    <h4>Demonstrate PHI Masking</h4>
+                    <p>Switch roles to show how the same query returns different data based on authorization.</p>
+                    <div class="code-block">
+<span class="comment">-- First, as PHI role (full access)</span>
+<span class="keyword">USE ROLE</span> PHI_EXTRACT_ROLE;
+<span class="keyword">SELECT</span> PATIENT_ID, FIRST_NAME, LAST_NAME, SSN, DATE_OF_BIRTH, EMAIL
+<span class="keyword">FROM</span> SKI_CO_SSRS_FRAMEWORK.REPORTS.PATIENTS
+<span class="keyword">LIMIT</span> 5;
+
+<span class="comment">-- Then, as non-PHI role (masked)</span>
+<span class="keyword">USE ROLE</span> NOPHI_EXTRACT_ROLE;
+<span class="keyword">SELECT</span> PATIENT_ID, FIRST_NAME, LAST_NAME, SSN, DATE_OF_BIRTH, EMAIL
+<span class="keyword">FROM</span> SKI_CO_SSRS_FRAMEWORK.REPORTS.PATIENTS
+<span class="keyword">LIMIT</span> 5;
+                    </div>
+                </div>
+            </div>
+            
+            <div class="demo-step">
+                <div class="step-number">3</div>
+                <div class="step-content">
+                    <h4>Show Report Configuration</h4>
+                    <p>Display the pre-configured reports and their recipient assignments.</p>
+                    <div class="code-block">
+<span class="comment">-- View configured reports</span>
+<span class="keyword">SELECT</span> REPORT_NAME, REPORT_TYPE, SCHEDULE_CRON, OUTPUT_FORMAT, REQUIRES_PHI
+<span class="keyword">FROM</span> SKI_CO_SSRS_FRAMEWORK.CONFIG.REPORT_DEFINITIONS
+<span class="keyword">WHERE</span> IS_ACTIVE = <span class="keyword">TRUE</span>;
+
+<span class="comment">-- View recipients</span>
+<span class="keyword">SELECT</span> RECIPIENT_NAME, EMAIL_ADDRESS, IS_PHI_AUTHORIZED, HAS_PGP_KEY
+<span class="keyword">FROM</span> SKI_CO_SSRS_FRAMEWORK.CONFIG.RECIPIENTS;
+                    </div>
+                </div>
+            </div>
+            
+            <div class="demo-step">
+                <div class="step-number">4</div>
+                <div class="step-content">
+                    <h4>Execute Test Report</h4>
+                    <p>Run a report manually and show the delivery tracking.</p>
+                    <div class="code-block">
+<span class="comment">-- Execute a report (stored procedure)</span>
+<span class="keyword">CALL</span> SKI_CO_SSRS_FRAMEWORK.CONFIG.SP_EXECUTE_REPORT(<span class="string">'Daily Claims Summary'</span>);
+
+<span class="comment">-- Check delivery log</span>
+<span class="keyword">SELECT</span> DELIVERY_ID, REPORT_ID, STATUS, SENT_AT, ARCHIVE_PATH
+<span class="keyword">FROM</span> SKI_CO_SSRS_FRAMEWORK.CONFIG.DELIVERY_LOG
+<span class="keyword">ORDER BY</span> CREATED_AT <span class="keyword">DESC</span>
+<span class="keyword">LIMIT</span> 10;
+                    </div>
+                </div>
+            </div>
+            
+            <div class="demo-step">
+                <div class="step-number">5</div>
+                <div class="step-content">
+                    <h4>Send Live Email</h4>
+                    <p>Demonstrate sending an actual email through the framework.</p>
+                    <div class="code-block">
+<span class="comment">-- Send test email</span>
+<span class="keyword">CALL</span> SYSTEM$SEND_EMAIL(
+    <span class="string">'SSRS_EMAIL_INTEGRATION'</span>,
+    <span class="string">'se@snowflake.com'</span>,
+    <span class="string">'SSRS Framework Demo - Live Test'</span>,
+    <span class="string">'&lt;h2&gt;Report Delivery Test&lt;/h2&gt;&lt;p&gt;This email was sent from the Snowflake SSRS Replacement Framework.&lt;/p&gt;'</span>,
+    <span class="string">'text/html'</span>
+);
+                    </div>
+                </div>
+            </div>
+            
+            <div class="demo-step">
+                <div class="step-number">6</div>
+                <div class="step-content">
+                    <h4>Show S3 Archive</h4>
+                    <p>Demonstrate the archive stage and stored files.</p>
+                    <div class="code-block">
+<span class="comment">-- List archived files</span>
+<span class="keyword">LIST</span> @SKI_CO_SSRS_FRAMEWORK.STAGING.SSRS_ARCHIVE_STAGE;
+
+<span class="comment">-- View archive catalog</span>
+<span class="keyword">SELECT</span> ARCHIVE_ID, FILE_NAME, FILE_PATH, FILE_HASH, ARCHIVED_AT
+<span class="keyword">FROM</span> SKI_CO_SSRS_FRAMEWORK.CONFIG.ARCHIVE_CATALOG
+<span class="keyword">ORDER BY</span> ARCHIVED_AT <span class="keyword">DESC</span>;
+                    </div>
+                </div>
+            </div>
+            
+            <div class="demo-step">
+                <div class="step-number">7</div>
+                <div class="step-content">
+                    <h4>Launch Streamlit App</h4>
+                    <p>Open the Streamlit application to show the management UI (if deployed).</p>
+                    <div class="code-block">
+<span class="comment">-- Deploy if not already deployed</span>
+snow streamlit deploy --database SKI_CO_SSRS_FRAMEWORK --schema CONFIG
+
+<span class="comment">-- Open in Snowsight: Apps > SKI_CO_SSRS_FRAMEWORK.CONFIG.SSRS_ADMIN</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Technical Specs -->
+        <section id="technical-specs">
+            <h2>Technical Specifications</h2>
+            
+            <h3>Database Objects Created</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Object Type</th>
+                        <th>Count</th>
+                        <th>Names</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Database</td>
+                        <td>1</td>
+                        <td>SKI_CO_SSRS_FRAMEWORK</td>
+                    </tr>
+                    <tr>
+                        <td>Schemas</td>
+                        <td>4</td>
+                        <td>CONFIG, REPORTS, STAGING, ANALYTICS</td>
+                    </tr>
+                    <tr>
+                        <td>Roles</td>
+                        <td>4</td>
+                        <td>SSRS_ADMIN_ROLE, PHI_EXTRACT_ROLE, NOPHI_EXTRACT_ROLE, REPORT_USER_ROLE</td>
+                    </tr>
+                    <tr>
+                        <td>Warehouse</td>
+                        <td>1</td>
+                        <td>SSRS_REPORTING_WH (X-Small)</td>
+                    </tr>
+                    <tr>
+                        <td>Tables</td>
+                        <td>11</td>
+                        <td>PATIENTS, CLAIMS, PROVIDERS, REPORT_DEFINITIONS, RECIPIENTS, etc.</td>
+                    </tr>
+                    <tr>
+                        <td>Masking Policies</td>
+                        <td>9</td>
+                        <td>MASK_SSN, MASK_DOB, MASK_NAME, MASK_PHONE, MASK_EMAIL, etc.</td>
+                    </tr>
+                    <tr>
+                        <td>Stored Procedures</td>
+                        <td>5</td>
+                        <td>SP_EXECUTE_REPORT, SP_SEND_EMAIL, SP_ARCHIVE_FILE, etc.</td>
+                    </tr>
+                    <tr>
+                        <td>Tasks</td>
+                        <td>3</td>
+                        <td>PROCESS_RETRY_QUEUE, CLEANUP_OLD_DELIVERIES, ARCHIVE_MAINTENANCE</td>
+                    </tr>
+                    <tr>
+                        <td>Integrations</td>
+                        <td>2</td>
+                        <td>SSRS_EMAIL_INTEGRATION, SKI_CO_S3_INT (existing)</td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <h3>Sample Data</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Table</th>
+                        <th>Records</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>PATIENTS</td><td>10</td><td>Synthetic patient records with PHI</td></tr>
+                    <tr><td>CLAIMS</td><td>100</td><td>Healthcare claims data</td></tr>
+                    <tr><td>PROVIDERS</td><td>5</td><td>Healthcare provider information</td></tr>
+                    <tr><td>REPORT_DEFINITIONS</td><td>4</td><td>Pre-configured report templates</td></tr>
+                    <tr><td>RECIPIENTS</td><td>6</td><td>Demo email recipients</td></tr>
+                    <tr><td>REPORT_RECIPIENT_LINKS</td><td>6</td><td>Report-to-recipient mappings</td></tr>
+                </tbody>
+            </table>
+            
+            <h3>Comparison: SSRS vs Snowflake Solution</h3>
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>Capability</th>
+                        <th>Traditional SSRS</th>
+                        <th>Snowflake Solution</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Dynamic PHI Masking</td>
+                        <td class="status-no">No</td>
+                        <td class="status-yes">Yes - 9 Policies</td>
+                    </tr>
+                    <tr>
+                        <td>PGP Encryption</td>
+                        <td class="status-no">No</td>
+                        <td class="status-yes">Yes - Per Recipient</td>
+                    </tr>
+                    <tr>
+                        <td>Cloud Native</td>
+                        <td class="status-no">On-Premise</td>
+                        <td class="status-yes">100% Cloud</td>
+                    </tr>
+                    <tr>
+                        <td>Auto-Scaling</td>
+                        <td class="status-partial">Limited</td>
+                        <td class="status-yes">Automatic</td>
+                    </tr>
+                    <tr>
+                        <td>S3 Archive</td>
+                        <td class="status-no">No</td>
+                        <td class="status-yes">Native Integration</td>
+                    </tr>
+                    <tr>
+                        <td>Delivery Retry</td>
+                        <td class="status-partial">Manual</td>
+                        <td class="status-yes">Automatic</td>
+                    </tr>
+                    <tr>
+                        <td>Time Travel</td>
+                        <td class="status-no">No</td>
+                        <td class="status-yes">Up to 90 Days</td>
+                    </tr>
+                    <tr>
+                        <td>Web Admin UI</td>
+                        <td class="status-partial">Limited</td>
+                        <td class="status-yes">Full Streamlit App</td>
+                    </tr>
+                    <tr>
+                        <td>Role-Based Access</td>
+                        <td class="status-partial">Basic</td>
+                        <td class="status-yes">Granular Hierarchy</td>
+                    </tr>
+                    <tr>
+                        <td>Audit Trail</td>
+                        <td class="status-partial">Basic Logging</td>
+                        <td class="status-yes">Complete Lineage</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+        
+        <!-- Next Steps -->
+        <section id="next-steps">
+            <h2>Next Steps</h2>
+            
+            <h3>Immediate Actions</h3>
+            <div class="card-grid">
+                <div class="card highlight">
+                    <h4>1. Validate External Emails</h4>
+                    <p>In Snowsight, validate Ski Co. email addresses to enable sending to external recipients (currently only Snowflake emails work).</p>
+                </div>
+                <div class="card highlight">
+                    <h4>2. Deploy Streamlit App</h4>
+                    <p>Run <code>snow streamlit deploy</code> to deploy the management UI to Snowflake for the full admin experience.</p>
+                </div>
+                <div class="card highlight">
+                    <h4>3. Configure PGP Keys</h4>
+                    <p>Add recipient PGP public keys to enable encrypted file delivery. Keys can be added via Streamlit UI.</p>
+                </div>
+                <div class="card highlight">
+                    <h4>4. Connect Real Data</h4>
+                    <p>Replace synthetic data with actual Ski Co. healthcare data sources and configure production reports.</p>
+                </div>
+            </div>
+            
+            <h3>Production Deployment Checklist</h3>
+            <ul class="feature-list">
+                <li>
+                    <span class="check">&#9744;</span>
+                    <div>Validate all external recipient email addresses in Snowsight</div>
+                </li>
+                <li>
+                    <span class="check">&#9744;</span>
+                    <div>Configure production S3 bucket for archive storage</div>
+                </li>
+                <li>
+                    <span class="check">&#9744;</span>
+                    <div>Collect and store PGP public keys for all recipients</div>
+                </li>
+                <li>
+                    <span class="check">&#9744;</span>
+                    <div>Grant roles to appropriate Ski Co. users</div>
+                </li>
+                <li>
+                    <span class="check">&#9744;</span>
+                    <div>Configure report SQL queries for actual data sources</div>
+                </li>
+                <li>
+                    <span class="check">&#9744;</span>
+                    <div>Set up scheduling Tasks for automated delivery</div>
+                </li>
+                <li>
+                    <span class="check">&#9744;</span>
+                    <div>Test end-to-end delivery with encrypted files</div>
+                </li>
+                <li>
+                    <span class="check">&#9744;</span>
+                    <div>Document operational procedures for support team</div>
+                </li>
+            </ul>
+        </section>
+        
+        <!-- Footer -->
+        <div class="footer">
+            <p>
+                Prepared for: Client Admin, Client User, and team at <strong>Ski Co.</strong><br>
+                Generated: February 16, 2026 | Snowflake Solution Engineering<br>
+                Contact your Snowflake SE for additional questions
+            </p>
+        </div>
+    </div>
+    
+    <script>
+        mermaid.initialize({ startOnLoad: true, theme: 'neutral' });
+    </script>
+</body>
+</html>

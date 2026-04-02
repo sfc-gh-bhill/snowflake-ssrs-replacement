@@ -1,0 +1,23 @@
+# Snowflake Configuration Template
+# Copy this file to ~/.snowflake/config.toml and update values
+
+default_connection_name = "Ski Co."
+
+[connections.Ski Co.]
+account = "YOUR_ACCOUNT_IDENTIFIER"
+user = "YOUR_USERNAME"
+# Use one of the following authentication methods:
+
+# Option 1: Password (not recommended for production)
+# password = "your_password"
+
+# Option 2: Externalbrowser (Okta SSO)
+# authenticator = "externalbrowser"
+
+# Option 3: Programmatic Access Token (recommended for CLI)
+# password = "your_programmatic_access_token"
+
+warehouse = "SSRS_REPORTING_WH"
+database = "SKI_CO_SSRS_FRAMEWORK"
+schema = "CONFIG"
+role = "ACCOUNTADMIN"

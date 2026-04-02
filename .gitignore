@@ -1,0 +1,30 @@
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+dist/
+build/
+venv/
+.env
+
+# Snowflake
+.snowflake/
+output/
+*.log
+
+# Secrets - NEVER commit these
+*credentials*
+*secret*
+*.key
+*.pem
+config.toml

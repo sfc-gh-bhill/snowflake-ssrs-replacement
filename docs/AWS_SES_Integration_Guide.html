@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AWS SES Integration Guide - Snowflake SSRS Framework</title>
+    <style>
+        :root {
+            --primary: #1e3a5f;
+            --secondary: #2d5a87;
+            --accent: #ff9900;
+            --success: #28a745;
+            --warning: #ffc107;
+            --light-bg: #f8f9fa;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; line-height: 1.6; color: #333; }
+        
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+        .header h1 { font-size: 2.5em; margin-bottom: 10px; }
+        .header p { opacity: 0.9; font-size: 1.2em; }
+        
+        .container { max-width: 900px; margin: 0 auto; padding: 40px 20px; }
+        
+        h2 { color: var(--primary); border-bottom: 3px solid var(--accent); padding-bottom: 10px; margin: 40px 0 20px 0; }
+        h3 { color: var(--secondary); margin: 25px 0 15px 0; }
+        
+        .info-box {
+            background: #e7f3ff;
+            border-left: 4px solid #0066cc;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+        }
+        .warning-box {
+            background: #fff3cd;
+            border-left: 4px solid var(--warning);
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+        }
+        .success-box {
+            background: #d4edda;
+            border-left: 4px solid var(--success);
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+        }
+        
+        pre {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 15px 0;
+            font-size: 14px;
+        }
+        code {
+            background: #e9ecef;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+        }
+        pre code { background: none; padding: 0; }
+        
+        .keyword { color: #569cd6; }
+        .string { color: #ce9178; }
+        .comment { color: #6a9955; }
+        .function { color: #dcdcaa; }
+        
+        .step-number {
+            display: inline-block;
+            width: 35px;
+            height: 35px;
+            background: var(--accent);
+            color: white;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 35px;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        th { background: var(--light-bg); color: var(--primary); }
+        tr:nth-child(even) { background: #f9f9f9; }
+        
+        .architecture-diagram {
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            padding: 30px;
+            margin: 20px 0;
+            text-align: center;
+        }
+        .arch-flow {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .arch-box {
+            padding: 15px 25px;
+            border-radius: 8px;
+            font-weight: bold;
+            text-align: center;
+        }
+        .arch-snowflake { background: #29b5e8; color: white; }
+        .arch-aws { background: #ff9900; color: white; }
+        .arch-email { background: #28a745; color: white; }
+        .arch-arrow { font-size: 24px; color: #666; }
+        
+        .toc {
+            background: var(--light-bg);
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        .toc ul { list-style: none; }
+        .toc li { padding: 5px 0; }
+        .toc a { color: var(--primary); text-decoration: none; }
+        .toc a:hover { text-decoration: underline; }
+        
+        .footer {
+            background: var(--light-bg);
+            padding: 30px;
+            text-align: center;
+            margin-top: 50px;
+            border-top: 3px solid var(--accent);
+        }
+        
+        @media print {
+            .header { padding: 20px; }
+            pre { font-size: 11px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>AWS SES Integration Guide</h1>
+    <p>External Email Delivery for Snowflake SSRS Framework</p>
+</div>
+
+<div class="container">
+
+<div class="toc">
+    <h3>Table of Contents</h3>
+    <ul>
+        <li><a href="#overview">1. Overview</a></li>
+        <li><a href="#architecture">2. Architecture</a></li>
+        <li><a href="#aws-setup">3. AWS SES Setup</a></li>
+        <li><a href="#snowflake-setup">4. Snowflake Configuration</a></li>
+        <li><a href="#testing">5. Testing</a></li>
+        <li><a href="#production">6. Production Considerations</a></li>
+        <li><a href="#troubleshooting">7. Troubleshooting</a></li>
+    </ul>
+</div>
+
+<h2 id="overview">1. Overview</h2>
+
+<p>This guide documents the integration of AWS Simple Email Service (SES) with the Snowflake SSRS Replacement Framework for sending reports to external recipients.</p>
+
+<div class="info-box">
+    <strong>Why AWS SES?</strong><br>
+    Snowflake's native <code>SYSTEM$SEND_EMAIL</code> only sends to verified Snowflake account users. AWS SES enables:
+    <ul style="margin-top: 10px;">
+        <li>Email delivery to any external address</li>
+        <li>Custom sender addresses (e.g., reports@skicodata.com)</li>
+        <li>High deliverability and compliance</li>
+        <li>Detailed delivery tracking</li>
+        <li>Cost-effective at scale ($0.10 per 1,000 emails)</li>
+    </ul>
+</div>
+
+<h2 id="architecture">2. Architecture</h2>
+
+<div class="architecture-diagram">
+    <h3 style="margin-bottom: 20px;">Email Delivery Flow</h3>
+    <div class="arch-flow">
+        <div class="arch-box arch-snowflake">Snowflake<br>Stored Procedure</div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-box" style="background: #6c757d; color: white;">External Access<br>Integration</div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-box arch-aws">AWS SES<br>API</div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-box arch-email">External<br>Recipients</div>
+    </div>
+</div>
+
+<h3>Components</h3>
+<table>
+    <tr>
+        <th>Component</th>
+        <th>Purpose</th>
+        <th>Location</th>
+    </tr>
+    <tr>
+        <td>Network Rule</td>
+        <td>Allows outbound HTTPS to SES endpoints</td>
+        <td><code>SKI_CO_SSRS_FRAMEWORK.CONFIG.AWS_SES_NETWORK_RULE</code></td>
+    </tr>
+    <tr>
+        <td>Secret</td>
+        <td>Stores AWS credentials securely</td>
+        <td><code>SKI_CO_SSRS_FRAMEWORK.CONFIG.AWS_SES_CREDENTIALS</code></td>
+    </tr>
+    <tr>
+        <td>External Access Integration</td>
+        <td>Enables Snowflake to call AWS APIs</td>
+        <td><code>AWS_SES_ACCESS_INTEGRATION</code></td>
+    </tr>
+    <tr>
+        <td>Stored Procedure</td>
+        <td>Python procedure that calls SES API</td>
+        <td><code>SKI_CO_SSRS_FRAMEWORK.CONFIG.SEND_SES_EMAIL</code></td>
+    </tr>
+</table>
+
+<h2 id="aws-setup">3. AWS SES Setup</h2>
+
+<h3><span class="step-number">1</span>Create IAM User for SES</h3>
+
+<p>Create a dedicated IAM user with minimal permissions:</p>
+
+<pre><code><span class="comment">// IAM Policy - SES Send Only</span>
+{
+    <span class="string">"Version"</span>: <span class="string">"2012-10-17"</span>,
+    <span class="string">"Statement"</span>: [
+        {
+            <span class="string">"Effect"</span>: <span class="string">"Allow"</span>,
+            <span class="string">"Action"</span>: [
+                <span class="string">"ses:SendEmail"</span>,
+                <span class="string">"ses:SendRawEmail"</span>
+            ],
+            <span class="string">"Resource"</span>: <span class="string">"*"</span>
+        }
+    ]
+}</code></pre>
+
+<h3><span class="step-number">2</span>Verify Sender Identity</h3>
+
+<div class="warning-box">
+    <strong>Important:</strong> AWS SES requires verification of sender email addresses or domains before sending.
+</div>
+
+<p><strong>Option A: Verify Email Address (Quick Start)</strong></p>
+<ol>
+    <li>Go to AWS SES Console → Verified Identities</li>
+    <li>Click "Create Identity" → Choose "Email address"</li>
+    <li>Enter: <code>reports@skicodata.com</code></li>
+    <li>Click verification link sent to that address</li>
+</ol>
+
+<p><strong>Option B: Verify Domain (Production)</strong></p>
+<ol>
+    <li>Go to AWS SES Console → Verified Identities</li>
+    <li>Click "Create Identity" → Choose "Domain"</li>
+    <li>Enter: <code>skicodata.com</code></li>
+    <li>Add the provided DNS records (DKIM, SPF)</li>
+    <li>Wait for verification (up to 72 hours)</li>
+</ol>
+
+<h3><span class="step-number">3</span>Move Out of Sandbox (Production)</h3>
+
+<div class="info-box">
+    New AWS SES accounts are in "sandbox mode" which only allows sending to verified addresses. For production:
+    <ol style="margin-top: 10px;">
+        <li>Go to AWS SES Console → Account Dashboard</li>
+        <li>Click "Request Production Access"</li>
+        <li>Complete the request form explaining your use case</li>
+        <li>AWS typically approves within 24 hours</li>
+    </ol>
+</div>
+
+<h3><span class="step-number">4</span>Get Access Keys</h3>
+
+<ol>
+    <li>Go to IAM Console → Users → Select your SES user</li>
+    <li>Security Credentials → Create Access Key</li>
+    <li>Choose "Application running outside AWS"</li>
+    <li>Save the Access Key ID and Secret Access Key securely</li>
+</ol>
+
+<h2 id="snowflake-setup">4. Snowflake Configuration</h2>
+
+<h3><span class="step-number">1</span>Create Network Rule</h3>
+
+<pre><code><span class="comment">-- Allow outbound access to AWS SES endpoints</span>
+<span class="keyword">CREATE OR REPLACE</span> NETWORK RULE SKI_CO_SSRS_FRAMEWORK.CONFIG.AWS_SES_NETWORK_RULE
+  TYPE = HOST_PORT
+  MODE = EGRESS
+  VALUE_LIST = (
+    <span class="string">'email.us-east-1.amazonaws.com:443'</span>,
+    <span class="string">'email.us-west-2.amazonaws.com:443'</span>,
+    <span class="string">'email.eu-west-1.amazonaws.com:443'</span>
+  );</code></pre>
+
+<h3><span class="step-number">2</span>Store AWS Credentials</h3>
+
+<pre><code><span class="comment">-- Create secret to store AWS credentials</span>
+<span class="keyword">CREATE OR REPLACE</span> SECRET SKI_CO_SSRS_FRAMEWORK.CONFIG.AWS_SES_CREDENTIALS
+  TYPE = GENERIC_STRING
+  SECRET_STRING = <span class="string">'{
+    "access_key": "AKIAIOSFODNN7EXAMPLE",
+    "secret_key": "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY",
+    "region": "us-west-2"
+  }'</span>;</code></pre>
+
+<div class="warning-box">
+    <strong>Security Note:</strong> Never commit actual credentials to version control. Use Snowflake's secret management for secure storage.
+</div>
+
+<h3><span class="step-number">3</span>Create External Access Integration</h3>
+
+<pre><code><span class="comment">-- Create integration to allow external API calls</span>
+<span class="keyword">CREATE OR REPLACE</span> EXTERNAL ACCESS INTEGRATION AWS_SES_ACCESS_INTEGRATION
+  ALLOWED_NETWORK_RULES = (SKI_CO_SSRS_FRAMEWORK.CONFIG.AWS_SES_NETWORK_RULE)
+  ALLOWED_AUTHENTICATION_SECRETS = (SKI_CO_SSRS_FRAMEWORK.CONFIG.AWS_SES_CREDENTIALS)
+  ENABLED = TRUE;</code></pre>
+
+<h3><span class="step-number">4</span>Create Email Procedure</h3>
+
+<pre><code><span class="keyword">CREATE OR REPLACE PROCEDURE</span> SKI_CO_SSRS_FRAMEWORK.CONFIG.SEND_SES_EMAIL(
+    recipient_email <span class="keyword">VARCHAR</span>,
+    recipient_name <span class="keyword">VARCHAR</span>,
+    subject <span class="keyword">VARCHAR</span>,
+    html_content <span class="keyword">VARCHAR</span>,
+    sender_email <span class="keyword">VARCHAR</span> DEFAULT <span class="string">'reports@skicodata.com'</span>,
+    sender_name <span class="keyword">VARCHAR</span> DEFAULT <span class="string">'Ski Co. Data Services'</span>
+)
+<span class="keyword">RETURNS</span> VARIANT
+<span class="keyword">LANGUAGE</span> PYTHON
+RUNTIME_VERSION = <span class="string">'3.11'</span>
+PACKAGES = (<span class="string">'requests'</span>, <span class="string">'boto3'</span>, <span class="string">'snowflake-snowpark-python'</span>)
+HANDLER = <span class="string">'send_email'</span>
+EXTERNAL_ACCESS_INTEGRATIONS = (AWS_SES_ACCESS_INTEGRATION)
+SECRETS = (<span class="string">'aws_creds'</span> = SKI_CO_SSRS_FRAMEWORK.CONFIG.AWS_SES_CREDENTIALS)
+<span class="keyword">AS</span>
+$$
+<span class="keyword">import</span> json
+<span class="keyword">import</span> boto3
+<span class="keyword">import</span> _snowflake
+<span class="keyword">from</span> botocore.config <span class="keyword">import</span> Config
+
+<span class="keyword">def</span> <span class="function">send_email</span>(session, recipient_email, recipient_name, subject, 
+               html_content, sender_email, sender_name):
+    <span class="comment"># Get credentials from secret</span>
+    creds = json.loads(_snowflake.get_generic_secret_string(<span class="string">'aws_creds'</span>))
+    
+    <span class="comment"># Create SES client</span>
+    ses_client = boto3.client(
+        <span class="string">'ses'</span>,
+        aws_access_key_id=creds[<span class="string">'access_key'</span>],
+        aws_secret_access_key=creds[<span class="string">'secret_key'</span>],
+        region_name=creds[<span class="string">'region'</span>],
+        config=Config(connect_timeout=5, read_timeout=30)
+    )
+    
+    <span class="keyword">try</span>:
+        response = ses_client.send_email(
+            Source=f<span class="string">'{sender_name} <{sender_email}>'</span>,
+            Destination={
+                <span class="string">'ToAddresses'</span>: [f<span class="string">'{recipient_name} <{recipient_email}>'</span>]
+            },
+            Message={
+                <span class="string">'Subject'</span>: {<span class="string">'Data'</span>: subject, <span class="string">'Charset'</span>: <span class="string">'UTF-8'</span>},
+                <span class="string">'Body'</span>: {
+                    <span class="string">'Html'</span>: {<span class="string">'Data'</span>: html_content, <span class="string">'Charset'</span>: <span class="string">'UTF-8'</span>}
+                }
+            }
+        )
+        <span class="keyword">return</span> {
+            <span class="string">'success'</span>: True,
+            <span class="string">'message_id'</span>: response[<span class="string">'MessageId'</span>],
+            <span class="string">'recipient'</span>: recipient_email
+        }
+    <span class="keyword">except</span> Exception <span class="keyword">as</span> e:
+        <span class="keyword">return</span> {
+            <span class="string">'success'</span>: False,
+            <span class="string">'error'</span>: str(e),
+            <span class="string">'recipient'</span>: recipient_email
+        }
+$$;</code></pre>
+
+<h2 id="testing">5. Testing</h2>
+
+<h3>Test Email Delivery</h3>
+
+<pre><code><span class="comment">-- Test sending an email</span>
+<span class="keyword">CALL</span> SKI_CO_SSRS_FRAMEWORK.CONFIG.SEND_SES_EMAIL(
+    <span class="string">'test@example.com'</span>,
+    <span class="string">'Test User'</span>,
+    <span class="string">'Test Report Delivery'</span>,
+    <span class="string">'&lt;h1&gt;Test Email&lt;/h1&gt;&lt;p&gt;This is a test from Snowflake.&lt;/p&gt;'</span>,
+    <span class="string">'reports@skicodata.com'</span>,
+    <span class="string">'Ski Co. Reports'</span>
+);</code></pre>
+
+<h3>Expected Response</h3>
+<pre><code><span class="comment">// Success</span>
+{
+  <span class="string">"success"</span>: true,
+  <span class="string">"message_id"</span>: <span class="string">"0100018d1234abcd-12345678-1234-1234-1234-123456789012-000000"</span>,
+  <span class="string">"recipient"</span>: <span class="string">"test@example.com"</span>
+}
+
+<span class="comment">// Failure</span>
+{
+  <span class="string">"success"</span>: false,
+  <span class="string">"error"</span>: <span class="string">"Email address is not verified..."</span>,
+  <span class="string">"recipient"</span>: <span class="string">"test@example.com"</span>
+}</code></pre>
+
+<h2 id="production">6. Production Considerations</h2>
+
+<h3>Recommended Setup</h3>
+
+<table>
+    <tr>
+        <th>Item</th>
+        <th>Development</th>
+        <th>Production</th>
+    </tr>
+    <tr>
+        <td>SES Mode</td>
+        <td>Sandbox</td>
+        <td>Production (request access)</td>
+    </tr>
+    <tr>
+        <td>Sender Verification</td>
+        <td>Email address</td>
+        <td>Domain (with DKIM/SPF)</td>
+    </tr>
+    <tr>
+        <td>Bounce Handling</td>
+        <td>Manual monitoring</td>
+        <td>SNS notifications + Lambda</td>
+    </tr>
+    <tr>
+        <td>Rate Limits</td>
+        <td>1 email/sec (sandbox)</td>
+        <td>Request increase as needed</td>
+    </tr>
+    <tr>
+        <td>Credentials</td>
+        <td>IAM user keys</td>
+        <td>IAM role with minimal permissions</td>
+    </tr>
+</table>
+
+<h3>Bounce & Complaint Handling</h3>
+
+<p>For production, set up SNS notifications to handle bounces:</p>
+
+<pre><code><span class="comment">-- Create table to track email events</span>
+<span class="keyword">CREATE TABLE</span> SKI_CO_SSRS_FRAMEWORK.REPORTS.EMAIL_EVENTS (
+    EVENT_ID <span class="keyword">VARCHAR</span>(36) DEFAULT UUID_STRING(),
+    MESSAGE_ID <span class="keyword">VARCHAR</span>(200),
+    EVENT_TYPE <span class="keyword">VARCHAR</span>(50), <span class="comment">-- BOUNCE, COMPLAINT, DELIVERY</span>
+    RECIPIENT_EMAIL <span class="keyword">VARCHAR</span>(320),
+    EVENT_DATA <span class="keyword">VARIANT</span>,
+    CREATED_AT <span class="keyword">TIMESTAMP_NTZ</span> DEFAULT CURRENT_TIMESTAMP()
+);</code></pre>
+
+<h2 id="troubleshooting">7. Troubleshooting</h2>
+
+<h3>Common Errors</h3>
+
+<table>
+    <tr>
+        <th>Error</th>
+        <th>Cause</th>
+        <th>Solution</th>
+    </tr>
+    <tr>
+        <td><code>Email address is not verified</code></td>
+        <td>Sender email not verified in SES</td>
+        <td>Verify the sender email/domain in AWS SES console</td>
+    </tr>
+    <tr>
+        <td><code>MessageRejected</code></td>
+        <td>Account in sandbox, recipient not verified</td>
+        <td>Request production access or verify recipient</td>
+    </tr>
+    <tr>
+        <td><code>Throttling</code></td>
+        <td>Exceeded SES sending rate</td>
+        <td>Implement retry logic or request rate increase</td>
+    </tr>
+    <tr>
+        <td><code>Access Denied</code></td>
+        <td>IAM permissions issue</td>
+        <td>Verify IAM policy includes ses:SendEmail</td>
+    </tr>
+    <tr>
+        <td><code>Network Error</code></td>
+        <td>Network rule missing endpoint</td>
+        <td>Add correct SES regional endpoint to network rule</td>
+    </tr>
+</table>
+
+<div class="success-box">
+    <strong>Support:</strong> For issues with this integration, contact the Snowflake Data Services team or refer to the <a href="https://docs.aws.amazon.com/ses/latest/dg/Welcome.html">AWS SES Documentation</a>.
+</div>
+
+</div>
+
+<div class="footer">
+    <p><strong>Snowflake SSRS Replacement Framework</strong></p>
+    <p>AWS SES Integration Guide | Version 1.0</p>
+    <p style="margin-top: 10px; color: #888;">Powered by Snowflake</p>
+</div>
+
+</body>
+</html>
