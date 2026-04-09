@@ -22,7 +22,7 @@ FROM SKI_CO_SSRS_FRAMEWORK.ANALYTICS.PATIENTS LIMIT 5;
 ```
 
 ### Step 4: Streamlit App
-Open: https://app.snowflake.com/YOUR_ORG/YOUR_ACCOUNT/#/streamlit-apps/SKI_CO_SSRS_FRAMEWORK.CONFIG.SSRS_ADMIN
+Open: https://app.snowflake.com/<YOUR_ORG>/<YOUR_ACCOUNT>/#/streamlit-apps/SKI_CO_SSRS_FRAMEWORK.CONFIG.SSRS_ADMIN
 
 Walk through:
 1. **Dashboard** - Show metrics, configured reports, PHI demo
@@ -92,7 +92,7 @@ CALL SYSTEM$SEND_EMAIL(
 
 ## URLs
 
-- **Streamlit App**: https://app.snowflake.com/YOUR_ORG/YOUR_ACCOUNT/#/streamlit-apps/SKI_CO_SSRS_FRAMEWORK.CONFIG.SSRS_ADMIN
-- **Snowflake Account**: https://YOUR_ACCOUNT.snowflakecomputing.com
+- **Streamlit App**: https://app.snowflake.com/<YOUR_ORG>/<YOUR_ACCOUNT>/#/streamlit-apps/SKI_CO_SSRS_FRAMEWORK.CONFIG.SSRS_ADMIN
+- **Snowflake Account**: https://<YOUR_ACCOUNT>.snowflakecomputing.com
 - **SendGrid Signup**: https://sendgrid.com (free tier)
 - **AWS SES Docs**: See `AWS_SES_Integration_Guide.html`
